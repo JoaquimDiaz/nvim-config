@@ -1,6 +1,10 @@
 -- ┌────────────────────┐
 -- │ 1. OPTIONS         │
 -- └────────────────────┘
+-- clangd defaults to cpp for header files
+vim.filetype.add({
+  extension = { h = "c" }
+})
 -- Command result is now a buffer than can be viewed with 'g<'
 require("vim._core.ui2").enable({})
 
@@ -37,6 +41,14 @@ end
 vim.opt.foldmethod = "marker"
 vim.opt.foldlevel  = 99
 
+-- Remove new line comment
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "*",
+  callback = function()
+    vim.opt_local.formatoptions:remove({ "r", "o" })
+  end,
+})
+
 -- ┌────────────────────┐
 -- │ 2. LSP             │
 -- └────────────────────┘
@@ -44,7 +56,6 @@ vim.lsp.enable({
   "lua_ls",
   "pyright",
   "clangd"
-  -- "hls"
 })
 
 -- ┌────────────────────┐
@@ -70,31 +81,6 @@ nmap("[q", ":cprev<CR>")
 nmap("]q", ":cnext<CR>")
 nmap("[Q", ":cfirst<CR>")
 nmap("]Q", ":clast<CR>")
-
-nmap("zK", "zk")
-nmap("zJ", "zj")
-
--- Navigate between fold top section
-local section_pat = [[\v^\S.*\{\{\{\s*$]]
-
-vim.keymap.set("n", "zj", function()
-  vim.fn.search(section_pat, "W")
-end, { silent = true })
-
-vim.keymap.set("n", "zk", function()
-  vim.fn.search(section_pat, "bW")
-end, { silent = true })
-
-nmap("<TAB>", "za")
-nmap("<C-i>", "<C-i>")
-
-vim.keymap.set('n', '<S-TAB>', function()
-  if vim.wo.foldlevel == 0 then
-    vim.cmd('normal! zR')
-  else
-    vim.cmd('normal! zM')
-  end
-end)
 
 -- * Quickfix
 local toggle_quickfix = function()
@@ -163,4 +149,4 @@ vim.api.nvim_create_autocmd('LspAttach', {
 })
 
 vim.opt.completeopt = { 'menu', 'menuone', 'noinsert', 'fuzzy', 'popup' }
-vim.keymap.set('i', '<M-SPACE>', function() vim.lsp.completion.get() end)
+vim.keymap.set('i', '<C-SPACE>', function() vim.lsp.completion.get() end)
